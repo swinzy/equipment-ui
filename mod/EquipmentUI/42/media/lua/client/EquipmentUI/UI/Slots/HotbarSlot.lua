@@ -169,6 +169,8 @@ end
 
 
 function HotbarSlot:attachItemIfPossible(item)
+    if not self:canAttachItem(item) then return end
+
     local slot = self.hotbar.availableSlot[self.index]
     if not slot then return end
 
@@ -192,6 +194,9 @@ function HotbarSlot:attachItemIfPossible(item)
 end
 
 function HotbarSlot:canAttachItem(item)
+    -- The game's own menus do not offer broken items for the hotbar either
+    if item:isBroken() then return false end
+
     local slot = self.hotbar.availableSlot[self.index]
     if not slot then return false end
 
