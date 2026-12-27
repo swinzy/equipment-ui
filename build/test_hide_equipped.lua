@@ -136,5 +136,123 @@ loot:refreshContainer()
 check(names(loot.itemslist) == "apple,jacket",
     "een kist of ander vak wordt niet gefilterd", names(loot.itemslist))
 
+-- 7. The selection is kept by row number, and vanilla restores it on the full
+--    list. Hotbar items sort to the top, so with those taken out the highlight
+--    ended up that many rows too low, on other items.
+--
+--    The three functions below follow vanilla: rows are counted over the list,
+--    the first item of a stack is there twice, and an expanded stack takes one
+--    row for each of its items.
+local vanillaRefresh = ISInventoryPane.refreshContainer
+_G.instanceof = function(object) return object.isItem == true end
+
+function ISInventoryPane:saveSelection(selected)
+    for _, v in pairs(self.selected) do
+        if instanceof(v) then
+            selected[v] = selected[v] or "item"
+        else
+            selected[v.items[1]] = "group"
+        end
+    end
+    return selected
+end
+
+function ISInventoryPane:restoreSelection(selected)
+    local row = 1
+    for _, v in ipairs(self.itemslist) do
+        local isGroup = selected[v.items[1]] == "group"
+        if isGroup then
+            self.selected[row] = v
+        elseif selected[v.items[1]] == "item" then
+            self.selected[row] = v.items[1]
+        end
+        row = row + 1
+        if not self.collapsed[v.name] then
+            for j = 2, #v.items do
+                if isGroup or selected[v.items[j]] then
+                    self.selected[row] = v.items[j]
+                end
+                row = row + 1
+            end
+        end
+    end
+end
+
+-- Reload the patch over a refreshContainer that also handles the selection.
+function ISInventoryPane:refreshContainer()
+    local selected = self:saveSelection({})
+    self.selected = {}
+    self.itemslist = {}
+    for _, entry in ipairs(world) do table.insert(self.itemslist, entry) end
+    self:restoreSelection(selected)
+end
+assert(loadfile(PATCH))()
+started()
+
+local function stack(name, count, fields)
+    local entry = { name = name, items = {} }
+    for i = 1, count do entry.items[i] = { isItem = true, name = name .. i } end
+    table.insert(entry.items, 1, entry.items[1])
+    for key, value in pairs(fields or {}) do entry[key] = value end
+    return entry
+end
+
+--- Which entry or item stands on each row, the way renderdetails counts them.
+local function rowsOf(list)
+    local rows = {}
+    for _, v in ipairs(list) do
+        table.insert(rows, v)
+        if not pane.collapsed[v.name] then
+            for j = 2, #v.items do table.insert(rows, v.items[j]) end
+        end
+    end
+    return rows
+end
+
+local function matches(label)
+    local rows, wrong = rowsOf(pane.itemslist), {}
+    for row, v in pairs(pane.selected) do
+        if rows[row] ~= v then table.insert(wrong, tostring(row)) end
+    end
+    check(#wrong == 0, label, "rij " .. table.concat(wrong, ","))
+end
+
+local hammer = stack("hammer", 1, { inHotbar = true })
+local pistol = stack("pistol", 1, { inHotbar = true })
+local apple, nails = stack("apple", 1), stack("nails", 3)
+local jacket = stack("jacket", 1, { equipped = true })
+world = { hammer, pistol, apple, nails, jacket }
+
+SETTINGS.HIDE_EQUIPPED_ITEMS = true
+pane = newPane()
+pane.selected = {}
+pane.collapsed = { hammer = true, pistol = true, apple = true, nails = true, jacket = true }
+pane:refreshContainer()
+pane.selected = { [2] = nails }
+pane:refreshContainer()
+check(pane.selected[2] == nails, "de selectie blijft op dezelfde rij staan")
+matches("en op het juiste voorwerp")
+
+pane.collapsed.nails = nil
+pane.selected = { [4] = nails.items[3] }
+pane:refreshContainer()
+check(pane.selected[4] == nails.items[3], "ook binnen een opengeklapte stapel")
+matches("en daar ook op het juiste voorwerp")
+
+-- An item that gets hidden must not stay selected where nobody can see it.
+pane.selected = { [1] = apple }
+apple.inHotbar = true
+pane:refreshContainer()
+check(next(pane.selected) == nil, "een verborgen voorwerp is niet meer geselecteerd")
+
+-- With the option off, vanilla's own selection is left alone.
+apple.inHotbar = nil
+SETTINGS.HIDE_EQUIPPED_ITEMS = false
+pane:refreshContainer()
+pane.selected = { [3] = apple }
+pane:refreshContainer()
+check(pane.selected[3] == apple, "met de optie uit blijft de selectie van het spel staan")
+ISInventoryPane.refreshContainer = vanillaRefresh
+
 print(failures == 0 and "\nRESULT: alles ok" or ("\nRESULT: " .. failures .. " fout"))
 os.exit(failures == 0 and 0 or 1)
