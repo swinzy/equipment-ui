@@ -221,6 +221,9 @@ function HotbarSlot:dropOrUnequip()
                 self.hotbar:removeItem(item, true)
                 return
             end
+            if EquipmentSlot.transferToLootWindow(item, self.playerNum) then
+                return
+            end
         end
 
         local playerObj = getSpecificPlayer(self.playerNum)

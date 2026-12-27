@@ -160,4 +160,26 @@ assert(resetButton.tooltip and resetButton.tooltip:match("^UI_"),
 _G.getSpecificPlayer = function() return nil end
 assert(pcall(resetButton.onclick), "pressing reset without a character threw")
 
+-- The eye button on the panel flips the same option from outside the options
+-- screen. It used to change only the live setting, so the next apply() undid it.
+local saves = 0
+PZAPI.ModOptions.save = function() saves = saves + 1 end
+settings:saveHideEquippedItems(true)
+assert(settings.HIDE_EQUIPPED_ITEMS == true, "the eye button should apply at once")
+assert(saves == 1, "the eye button should write the options file once, got " .. saves)
+modOptions:apply()
+assert(settings.HIDE_EQUIPPED_ITEMS == true, "the eye button should survive an apply")
+settings:saveHideEquippedItems(false)
+modOptions:apply()
+assert(settings.HIDE_EQUIPPED_ITEMS == false, "and so should switching it back")
+
+-- Saving must not glue the lines of mods that are not loaded together. The game
+-- reads them without a line ending and writes them back as they are.
+PZAPI.ModOptions.OtherOptions = { "tickbox|OtherMod|One|true", "tickbox|OtherMod|Two|false" }
+settings:saveHideEquippedItems(true)
+settings:saveHideEquippedItems(false)
+assert(table.concat(PZAPI.ModOptions.OtherOptions) ==
+       "tickbox|OtherMod|One|true\r\ntickbox|OtherMod|Two|false\r\n",
+       "each line of another mod should keep exactly one line ending")
+
 print("ok: scale options, legacy migration, tooltips, colourblind palette and reset button")

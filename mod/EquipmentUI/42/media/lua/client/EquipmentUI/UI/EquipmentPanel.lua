@@ -88,7 +88,7 @@ function EquipmentPanel:updateTooltip()
 end
 
 function EquipmentPanel:onToggleHiddenItems()
-    Settings.HIDE_EQUIPPED_ITEMS = not Settings.HIDE_EQUIPPED_ITEMS
+    Settings:saveHideEquippedItems(not Settings.HIDE_EQUIPPED_ITEMS)
     self.toggleHideItemsButtons:setImage(Settings.HIDE_EQUIPPED_ITEMS and ITEMS_HIDDEN_TEX or ITEMS_VISIBLE_TEX);
 end
 
@@ -113,7 +113,9 @@ function EquipmentPanel:onJoypadDown(button)
         end
     end
 
-    if button == Settings.TOGGLE_UI_CONTROLLER_BIND then
+    -- The button itself, not the number of the option. See getToggleUiControllerButton.
+    local toggleButton = Settings:getToggleUiControllerButton()
+    if toggleButton and button == toggleButton then
         local inv = getPlayerInventory(self.playerNum)
         if not inv then return end
 

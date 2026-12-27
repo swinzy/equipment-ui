@@ -118,6 +118,24 @@ function EquipmentUIModOptions:apply()
     EQUIPMENT_UI_SETTINGS:applyToggleUiControllerBind(toggleUiControllerBindIndex)
 end
 
+--- The eye button on the panel. Without storing it, the next apply() put the
+--- old value back: at every start, and whenever any option was changed.
+function EQUIPMENT_UI_SETTINGS:saveHideEquippedItems(hide)
+    self:applyHideEquippedItems(hide)
+    hideEquippedItemsTickBox:setValue(hide)
+
+    -- The game keeps the lines of mods that are not loaded and writes them back,
+    -- but reads them without their line ending and does not add one. They would
+    -- all end up on one line, and those mods would lose their settings.
+    local others = PZAPI.ModOptions.OtherOptions
+    for i = 1, #others do
+        if not string.find(others[i], "\n", 1, true) then
+            others[i] = others[i] .. "\r\n"
+        end
+    end
+    PZAPI.ModOptions:save()
+end
+
 --- Reads a value straight out of ModOptions.ini, so we can tell a saved setting
 --- apart from a default. PZAPI only hands us the merged result.
 ---@param optionId string

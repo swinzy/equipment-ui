@@ -26,6 +26,10 @@ Events.OnGameStart.Add(function()
 
 	local og_refreshContainer = ISInventoryPane.refreshContainer
 	function ISInventoryPane:refreshContainer()
+		-- The selection is kept by row number, and vanilla restores it on the
+		-- complete list. Remember the items, because vanilla clears it first.
+		local selection = self.selected and self:saveSelection({})
+
 		-- Vanilla first: it sorts, inserts the stack headers and restores the
 		-- selection, and all of that wants the complete list.
 		og_refreshContainer(self)
@@ -48,6 +52,13 @@ Events.OnGameStart.Add(function()
 			end
 		end
 		self.itemslist = visible
+
+		-- Hotbar items are sorted above the rest, so taking them out moves every
+		-- row below them up, and the selection has to move along.
+		if selection then
+			self.selected = {}
+			self:restoreSelection(selection)
+		end
 
 		-- Sized on the full list a moment ago, and the rows just got shorter.
 		self:updateScrollbars()

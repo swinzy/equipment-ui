@@ -260,6 +260,9 @@ function WeaponSlot:dropOrUnequip()
                 ISInventoryPaneContextMenu.unequipItem(item, self.playerNum)
                 return
             end
+            if EquipmentSlot.transferToLootWindow(item, self.playerNum) then
+                return
+            end
         end
 
         local playerObj = getSpecificPlayer(self.playerNum)

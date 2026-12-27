@@ -5,10 +5,14 @@ require "ISUI/ISUIElement"
 -- defines it last wins, silently. Prefixed, they can only ever be ours, which is
 -- the same reason the hotbar hook is called notloc_onRefresh.
 ---@class (partial) ISUIElement
----@field public notloc_drawTextureCenteredAndSquare fun(self: ISUIElement, texture: Texture, x: number, y: number, targetSizePixels: number, alpha: number, r: number, g: number, b: number)
+---@field public notloc_drawTextureCenteredAndSquare fun(self: ISUIElement, texture: Texture|nil, x: number, y: number, targetSizePixels: number, alpha: number, r: number, g: number, b: number)
 ---@field public notloc_isMouseOverAnyUI fun(): boolean
 
 function ISUIElement:notloc_drawTextureCenteredAndSquare(texture, x, y, targetSizePixels, alpha, r, g, b)
+    -- An item from another mod can have no icon at all. The game's own draw
+    -- functions skip a missing texture, so do the same.
+    if not texture then return end
+
     ---@type number
     local texW = texture:getWidth()
     ---@type number
