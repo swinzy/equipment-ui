@@ -113,7 +113,9 @@ function EquipmentPanel:onJoypadDown(button)
         end
     end
 
-    if button == Settings.TOGGLE_UI_CONTROLLER_BIND then
+    -- The button itself, not the number of the option. See getToggleUiControllerButton.
+    local toggleButton = Settings:getToggleUiControllerButton()
+    if toggleButton and button == toggleButton then
         local inv = getPlayerInventory(self.playerNum)
         if not inv then return end
 
