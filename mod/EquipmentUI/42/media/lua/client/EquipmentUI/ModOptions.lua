@@ -123,6 +123,16 @@ end
 function EQUIPMENT_UI_SETTINGS:saveHideEquippedItems(hide)
     self:applyHideEquippedItems(hide)
     hideEquippedItemsTickBox:setValue(hide)
+
+    -- The game keeps the lines of mods that are not loaded and writes them back,
+    -- but reads them without their line ending and does not add one. They would
+    -- all end up on one line, and those mods would lose their settings.
+    local others = PZAPI.ModOptions.OtherOptions
+    for i = 1, #others do
+        if not string.find(others[i], "\n", 1, true) then
+            others[i] = others[i] .. "\r\n"
+        end
+    end
     PZAPI.ModOptions:save()
 end
 

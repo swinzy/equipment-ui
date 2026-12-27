@@ -173,4 +173,13 @@ settings:saveHideEquippedItems(false)
 modOptions:apply()
 assert(settings.HIDE_EQUIPPED_ITEMS == false, "and so should switching it back")
 
+-- Saving must not glue the lines of mods that are not loaded together. The game
+-- reads them without a line ending and writes them back as they are.
+PZAPI.ModOptions.OtherOptions = { "tickbox|OtherMod|One|true", "tickbox|OtherMod|Two|false" }
+settings:saveHideEquippedItems(true)
+settings:saveHideEquippedItems(false)
+assert(table.concat(PZAPI.ModOptions.OtherOptions) ==
+       "tickbox|OtherMod|One|true\r\ntickbox|OtherMod|Two|false\r\n",
+       "each line of another mod should keep exactly one line ending")
+
 print("ok: scale options, legacy migration, tooltips, colourblind palette and reset button")
