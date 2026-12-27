@@ -88,7 +88,7 @@ function EquipmentPanel:updateTooltip()
 end
 
 function EquipmentPanel:onToggleHiddenItems()
-    Settings.HIDE_EQUIPPED_ITEMS = not Settings.HIDE_EQUIPPED_ITEMS
+    Settings:saveHideEquippedItems(not Settings.HIDE_EQUIPPED_ITEMS)
     self.toggleHideItemsButtons:setImage(Settings.HIDE_EQUIPPED_ITEMS and ITEMS_HIDDEN_TEX or ITEMS_VISIBLE_TEX);
 end
 

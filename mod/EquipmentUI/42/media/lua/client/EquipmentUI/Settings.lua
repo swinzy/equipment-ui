@@ -39,6 +39,7 @@ end
 ---@field public OnScaleChanged fun(scale: number)[]
 ---@field public applyScale fun(self: EquipmentUISettings, scale: number)
 ---@field public applyHideEquippedItems fun(self: EquipmentUISettings, hide: boolean)
+---@field public saveHideEquippedItems fun(self: EquipmentUISettings, hide: boolean)
 ---@field public applyHideHotbar fun(self: EquipmentUISettings, hide: boolean)
 ---@field public applyModernSkin fun(self: EquipmentUISettings, modern: boolean)
 ---@field public applyColorblindPalette fun(self: EquipmentUISettings, colorblind: boolean)
@@ -183,6 +184,10 @@ EQUIPMENT_UI_SETTINGS.applyHideEquippedItems = function(self, hide)
     self.HIDE_EQUIPPED_ITEMS = hide
 end
 EQUIPMENT_UI_SETTINGS:applyHideEquippedItems(false)
+
+--- For a change made outside the options screen, which has to be remembered.
+--- ModOptions replaces this with a version that also stores the option.
+EQUIPMENT_UI_SETTINGS.saveHideEquippedItems = EQUIPMENT_UI_SETTINGS.applyHideEquippedItems
 
 -- HIDING THE HOTBAR SECTION
 EQUIPMENT_UI_SETTINGS.applyHideHotbar = function(self, hide)

@@ -160,4 +160,17 @@ assert(resetButton.tooltip and resetButton.tooltip:match("^UI_"),
 _G.getSpecificPlayer = function() return nil end
 assert(pcall(resetButton.onclick), "pressing reset without a character threw")
 
+-- The eye button on the panel flips the same option from outside the options
+-- screen. It used to change only the live setting, so the next apply() undid it.
+local saves = 0
+PZAPI.ModOptions.save = function() saves = saves + 1 end
+settings:saveHideEquippedItems(true)
+assert(settings.HIDE_EQUIPPED_ITEMS == true, "the eye button should apply at once")
+assert(saves == 1, "the eye button should write the options file once, got " .. saves)
+modOptions:apply()
+assert(settings.HIDE_EQUIPPED_ITEMS == true, "the eye button should survive an apply")
+settings:saveHideEquippedItems(false)
+modOptions:apply()
+assert(settings.HIDE_EQUIPPED_ITEMS == false, "and so should switching it back")
+
 print("ok: scale options, legacy migration, tooltips, colourblind palette and reset button")

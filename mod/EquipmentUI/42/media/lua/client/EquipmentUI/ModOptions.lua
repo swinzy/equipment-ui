@@ -118,6 +118,14 @@ function EquipmentUIModOptions:apply()
     EQUIPMENT_UI_SETTINGS:applyToggleUiControllerBind(toggleUiControllerBindIndex)
 end
 
+--- The eye button on the panel. Without storing it, the next apply() put the
+--- old value back: at every start, and whenever any option was changed.
+function EQUIPMENT_UI_SETTINGS:saveHideEquippedItems(hide)
+    self:applyHideEquippedItems(hide)
+    hideEquippedItemsTickBox:setValue(hide)
+    PZAPI.ModOptions:save()
+end
+
 --- Reads a value straight out of ModOptions.ini, so we can tell a saved setting
 --- apart from a default. PZAPI only hands us the merged result.
 ---@param optionId string
