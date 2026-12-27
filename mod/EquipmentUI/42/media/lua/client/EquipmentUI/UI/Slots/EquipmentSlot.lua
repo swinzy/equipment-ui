@@ -188,10 +188,8 @@ function EquipmentSlot.doDropOrUnequip(self, item)
                 ISInventoryPaneContextMenu.unequipItem(item, self.playerNum)
                 return
             end
-            local loot = getPlayerLoot(self.playerNum)
-            if loot and loot.inventoryPane:isMouseOver() then
-                local inv = loot.inventoryPane.inventory
-                loot.inventoryPane:transferItemsByWeight({item}, inv)
+            if EquipmentSlot.transferToLootWindow(item, self.playerNum) then
+                return
             end
         end
 
@@ -210,6 +208,19 @@ end
 
 -- STATIC METHODS
 
+--- Moves an item into the container shown in the loot window, if the pointer
+--- is over it. Shared by the worn, held and hotbar slots.
+---@param item InventoryItem
+---@param playerNum integer
+---@return boolean handled true if the pointer was over the loot window
+function EquipmentSlot.transferToLootWindow(item, playerNum)
+    local loot = getPlayerLoot(playerNum)
+    if not loot or not loot.inventoryPane:isMouseOver() then
+        return false
+    end
+    loot.inventoryPane:transferItemsByWeight({item}, loot.inventoryPane.inventory)
+    return true
+end
 
 -- Assumes all items are the same type
 ---@param items InventoryItem[]
