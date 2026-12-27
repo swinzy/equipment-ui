@@ -18,3 +18,6 @@ steam = Workshop page = https://steamcommunity.com/sharedfiles/filedetails/?id=3
 [ 27 August 2026 - v3.3.7 ]
 - Fixed: with worn items hidden, the inventory list stopped keeping up. Eat something that should disappear and it sat there at zero weight, a cigarette out of a packet did not show, unpacking books left the set on screen, until you moved something else and it all caught up at once. My fault, introduced in 3.3.6. The game rebuilds that list from inside the drawing code, and the fix I shipped for the flickering was throwing those rebuilds away. The list is now filtered where it is built instead of where it is drawn, which has neither problem, and both are pinned by a test so this file cannot break that way a third time.
 [ ------ ]
+[ 27 August 2026 - v3.3.8 ]
+- Fixed: the mod did not load at all on Linux. One line asked the game for a file that Build 42 does not have, left over from Build 41. Windows and macOS do not care, their filesystems are forgiving about that. Linux is not: the file making the call dies, and with it the code that puts the panel next to your inventory, so nothing appeared and the log said only "SEVERE: at require". Thanks to the player who sent that line, it was the whole answer. The build now refuses to package a mod that asks for a file nobody has.
+[ ------ ]

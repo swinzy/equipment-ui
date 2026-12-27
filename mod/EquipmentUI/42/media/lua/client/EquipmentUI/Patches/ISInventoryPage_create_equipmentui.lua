@@ -1,4 +1,11 @@
-require("InventoryAndLoot") -- I do not remember what this is
+-- The thing this file wraps. Notloc had require("InventoryAndLoot") here with
+-- the comment "I do not remember what this is", and neither does Build 42:
+-- there is no such file anywhere in the game. On Windows and macOS a require
+-- for a file that is not there passes unnoticed, on Linux it takes this file
+-- down with it, and then createChildren is never wrapped and the panel simply
+-- never appears. Reported by a player who got nothing but
+-- "SEVERE: at require at ISInventoryPage_create_equipmentui.lua:1".
+require("ISUI/ISInventoryPage")
 
 local SETTINGS = require("EquipmentUI/Settings")
 local SidePanelManager = require("Notloc/UI/SidePanels/SidePanelManager")
