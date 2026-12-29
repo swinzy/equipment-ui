@@ -6,6 +6,9 @@ Originally by **Notloc**, discontinued and released under the MIT licence. This
 repository is that mod brought up to Build 42.20 and kept updated. All of the
 design and essentially all of the code is Notloc's; see [LICENSE](LICENSE).
 
+This branch is the TeamBanana fix. Licence: MIT, except for the TeamBanana logo, see
+[LICENSE-ARTWORK.md](LICENSE-ARTWORK.md).
+
 Original: [Workshop 2950902979](https://steamcommunity.com/sharedfiles/filedetails/?id=2950902979)
 
 ## What was wrong
